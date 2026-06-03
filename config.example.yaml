@@ -1,0 +1,82 @@
+# Agent Swarm Configuration Example
+# Copy to config.yaml and customize.
+
+swarm:
+  name: agent-swarm
+  max_parallel_agents: 4
+  default_model: gpt-4o-mini
+  default_base_url: "https://api.openai.com/v1"
+  default_temperature: 0.7
+  log_level: INFO
+  db_path: swarm.db
+
+# LLM defaults (overridable per agent)
+llm:
+  provider: openai
+  base_url: null       # Uses OPENAI_BASE_URL or default
+  api_key: null        # Uses OPENAI_API_KEY or SWARM_API_KEY
+  model: null          # Uses swarm.default_model
+  temperature: null    # Uses swarm.default_temperature
+  timeout: 120
+
+# Agent configurations
+agents:
+  researcher:
+    enabled: true
+    model: null        # Override model for this agent
+    tools:
+      - web_search
+      - read_document
+      - summarize
+    max_tokens: 4096
+    constraints:
+      - Always cite sources
+      - Flag uncertain findings
+
+  coder:
+    enabled: true
+    model: null
+    tools:
+      - write_code
+      - run_code
+      - read_code
+    max_tokens: 4096
+    workdir: /tmp/agent-swarm-coder
+    constraints:
+      - Write type hints in Python
+      - Include docstrings
+
+  reviewer:
+    enabled: true
+    model: null
+    tools:
+      - read_code_for_review
+      - search_pattern
+    max_tokens: 4096
+    constraints:
+      - Focus on security vulnerabilities
+      - Check for SQL injection and XSS
+
+  tester:
+    enabled: true
+    model: null
+    tools:
+      - write_tests
+      - run_tests
+      - measure_coverage
+    max_tokens: 4096
+    workdir: /tmp/agent-swarm-tester
+    constraints:
+      - Aim for >80% coverage
+      - Test edge cases
+
+  analyst:
+    enabled: true
+    model: null
+    tools:
+      - collect_data
+      - compute_metrics
+    max_tokens: 4096
+    constraints:
+      - Quantify findings
+      - Include confidence levels
